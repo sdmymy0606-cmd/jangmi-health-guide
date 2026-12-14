@@ -24,7 +24,11 @@ create table public.health_records (
     constraint health_records_activity_check
     check (activity in ('sedentary', 'light', 'moderate', 'active')),
   -- 마지막 생리 시작일(선택): 미래 날짜는 받지 않는다.
-  last_period_start date check (last_period_start <= current_date),
+  -- DB 기본 시간대(UTC)의 current_date를 쓰면 한국 시간 0~9시에 "오늘"이 하루 어긋나므로,
+  -- API(lib/health/validate.js)와 같은 한국 시간 기준 오늘과 비교한다.
+  last_period_start date
+    constraint health_records_last_period_start_check
+    check (last_period_start <= (now() at time zone 'Asia/Seoul')::date),
   -- 평균 주기(일, 선택): API(lib/health/validate.js)와 같은 20~45일만 허용한다.
   cycle_length integer
     constraint health_records_cycle_length_check
@@ -81,6 +85,11 @@ create index guides_record_id_idx
 -- 비로그인(anon)에게는 권한을 주지 않는다.
 grant select, insert, update, delete on public.health_records to authenticated;
 grant select, insert, update, delete on public.guides to authenticated;
+
+-- Supabase 기본 설정에 따라 anon에게 권한이 자동으로 붙을 수 있으므로 명시적으로 회수한다.
+-- (RLS 정책이 authenticated 전용이라 행이 보이진 않지만, 권한 자체를 없애 이중으로 막는다)
+revoke all on public.health_records from anon;
+revoke all on public.guides from anon;
 
 -- =========================================================
 -- RLS (Row Level Security)

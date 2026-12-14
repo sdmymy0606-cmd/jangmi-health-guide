@@ -53,7 +53,7 @@ function GoalChanger({ record, calc, currentGoal, onUpdated, onUnauthorized }) {
     <Card className="w-full">
       <h2 className="font-bold text-stone-900">목표 바꾸기</h2>
       <p className="mt-1 text-xs text-stone-500">
-        목표를 바꾸면 가이드가 오늘 날짜 기준으로 다시 만들어져요. 주기 단계도 오늘 기준으로 다시 추정됩니다.
+        목표를 바꾸면 이 기록의 정보로 가이드가 다시 만들어져요. 주기 단계는 기록한 날 기준으로 추정됩니다.
       </p>
       {calc ? (
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">

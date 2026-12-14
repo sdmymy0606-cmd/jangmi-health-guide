@@ -10,7 +10,7 @@ import {
   toGuideRow,
 } from "@/lib/api/helpers";
 import { validateHealthInput } from "@/lib/health/validate";
-import { buildGuide, buildResult, isGoalAllowed } from "@/lib/health/calc";
+import { buildGuide, buildResult, dateInSeoul, isGoalAllowed } from "@/lib/health/calc";
 
 const NOT_FOUND = "기록을 찾을 수 없습니다.";
 
@@ -41,11 +41,12 @@ export async function PATCH(request, { params }) {
   if (!record) return errorResponse(404, NOT_FOUND);
 
   // 저장된 값도 지금 검증 규칙으로 다시 확인한 뒤 계산한다.
-  // 생리 주기 단계는 오늘 날짜 기준으로 다시 추정된다.
   const { errors, value } = validateHealthInput(fromRecordRow(record));
   if (errors.length > 0) return errorResponse(400, errors);
 
-  const result = buildResult(value);
+  // 생리 주기 단계는 오늘이 아니라 기록한 날(created_at, 한국 시간) 기준으로 추정한다.
+  // 그래야 목표를 바꿔도 기록 시점의 단계가 유지되고, 그 기록의 몸무게 변화와 맞게 해석된다.
+  const result = buildResult(value, dateInSeoul(record.created_at));
   if (!isGoalAllowed(result, body.goal)) {
     return errorResponse(400, "선택한 목표는 이 기록에서 고를 수 없습니다.");
   }

@@ -10,6 +10,7 @@ import { Button, Card, ErrorBox, PageLoading } from "@/components/ui";
 import RecordCard from "./RecordCard";
 import RecordDetail from "./RecordDetail";
 import { weightDiff } from "./format";
+import Disclaimer from "@/components/health/Disclaimer";
 
 class UnauthorizedError extends Error {}
 
@@ -122,6 +123,10 @@ export default function RecordsView() {
     );
   }
 
+  const disclaimerText =
+    records.map((r) => r.guides?.[0]?.content?.disclaimer).find(Boolean) ??
+    Object.values(calcById).find(Boolean)?.disclaimer;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -161,6 +166,9 @@ export default function RecordsView() {
           ))}
         </ul>
       )}
+
+      {/* 필수 안내 문구: 목록 맨 아래. 문구는 서버가 준 것(가이드 또는 /api/calc 응답)을 쓴다. */}
+      <Disclaimer text={disclaimerText} />
     </div>
   );
 }
