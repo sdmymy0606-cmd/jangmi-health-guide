@@ -2,6 +2,7 @@
 // GET  /api/records — 내 기록 목록(가이드 포함, 최신순)
 import {
   errorResponse,
+  logDbError,
   readJson,
   requireUser,
   toGuideRow,
@@ -36,7 +37,7 @@ export async function POST(request) {
     .select()
     .single();
   if (recordError) {
-    console.error("health_records 저장 실패:", recordError.message);
+    logDbError("health_records 저장 실패", recordError);
     return errorResponse(500, "기록을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
 
@@ -47,7 +48,7 @@ export async function POST(request) {
     .single();
   if (guideError) {
     // 트랜잭션이 없으므로 가이드 저장에 실패하면 방금 만든 기록을 지워 반쪽 데이터를 남기지 않는다.
-    console.error("guides 저장 실패:", guideError.message);
+    logDbError("guides 저장 실패", guideError);
     await supabase.from("health_records").delete().eq("id", record.id);
     return errorResponse(500, "가이드를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
@@ -67,7 +68,7 @@ export async function GET() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
   if (error) {
-    console.error("기록 조회 실패:", error.message);
+    logDbError("기록 조회 실패", error);
     return errorResponse(500, "기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
 

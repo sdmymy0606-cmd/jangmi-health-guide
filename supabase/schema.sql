@@ -72,6 +72,17 @@ create index guides_record_id_idx
   on public.guides (record_id);
 
 -- =========================================================
+-- 테이블 권한 (GRANT)
+-- =========================================================
+
+-- 테이블 권한이 없으면 RLS를 보기도 전에 "permission denied for table" 오류가 난다.
+-- 최근 Supabase 프로젝트는 SQL로 만든 테이블에 권한을 자동으로 주지 않을 수 있으므로 명시한다.
+-- 로그인한 사용자(authenticated)에게만 주고, 어떤 행에 접근할지는 아래 RLS 정책이 본인 것으로 제한한다.
+-- 비로그인(anon)에게는 권한을 주지 않는다.
+grant select, insert, update, delete on public.health_records to authenticated;
+grant select, insert, update, delete on public.guides to authenticated;
+
+-- =========================================================
 -- RLS (Row Level Security)
 -- =========================================================
 

@@ -1,26 +1,21 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  장미의 헬스가이드 디자인 기본값
+  - 주색: rose (버튼, 강조, 추천 표시)
+  - 바탕·글자: stone
+  - 안내·주의: amber
+  세 가지 색만 쓴다.
+*/
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  /* Geist에는 한글이 없으므로 한글은 시스템 글꼴로 이어지게 한다. */
+  --font-sans: var(--font-geist-sans), "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-rose-50/40 text-stone-800 font-sans;
+  word-break: keep-all; /* 한국어 단어 중간에서 줄이 바뀌지 않게 */
 }

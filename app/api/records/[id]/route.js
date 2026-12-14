@@ -2,6 +2,7 @@
 // DELETE /api/records/:id — 기록을 삭제한다. (guides는 on delete cascade로 함께 삭제)
 import {
   errorResponse,
+  logDbError,
   fromRecordRow,
   isUuid,
   readJson,
@@ -34,7 +35,7 @@ export async function PATCH(request, { params }) {
     .eq("user_id", user.id)
     .maybeSingle();
   if (recordError) {
-    console.error("기록 조회 실패:", recordError.message);
+    logDbError("기록 조회 실패", recordError);
     return errorResponse(500, "기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
   if (!record) return errorResponse(404, NOT_FOUND);
@@ -58,7 +59,7 @@ export async function PATCH(request, { params }) {
     .eq("user_id", user.id)
     .select();
   if (updateError) {
-    console.error("가이드 수정 실패:", updateError.message);
+    logDbError("가이드 수정 실패", updateError);
     return errorResponse(500, "가이드를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
 
@@ -70,7 +71,7 @@ export async function PATCH(request, { params }) {
       .select()
       .single();
     if (insertError) {
-      console.error("가이드 생성 실패:", insertError.message);
+      logDbError("가이드 생성 실패", insertError);
       return errorResponse(500, "가이드를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.");
     }
     guide = inserted;
@@ -95,7 +96,7 @@ export async function DELETE(request, { params }) {
     .eq("user_id", user.id)
     .select("id");
   if (error) {
-    console.error("기록 삭제 실패:", error.message);
+    logDbError("기록 삭제 실패", error);
     return errorResponse(500, "기록을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
   if (data.length === 0) return errorResponse(404, NOT_FOUND);
