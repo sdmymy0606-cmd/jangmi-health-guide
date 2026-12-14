@@ -19,12 +19,16 @@ create table public.health_records (
   age integer not null check (age between 10 and 100),
   -- 성별: 정해진 값만 허용한다.
   sex text not null check (sex in ('female', 'male')),
-  -- 활동량: 정해진 값만 허용한다.
-  activity text not null check (activity in ('sedentary', 'light', 'moderate', 'active', 'very_active')),
+  -- 활동량: API(lib/health/validate.js)와 같은 4단계만 허용한다.
+  activity text not null
+    constraint health_records_activity_check
+    check (activity in ('sedentary', 'light', 'moderate', 'active')),
   -- 마지막 생리 시작일(선택): 미래 날짜는 받지 않는다.
   last_period_start date check (last_period_start <= current_date),
-  -- 평균 주기(일, 선택): 일반적으로 쓰이는 범위로 제한한다.
-  cycle_length integer check (cycle_length between 15 and 60),
+  -- 평균 주기(일, 선택): API(lib/health/validate.js)와 같은 20~45일만 허용한다.
+  cycle_length integer
+    constraint health_records_cycle_length_check
+    check (cycle_length between 20 and 45),
   -- 생성 시각: 기록을 시간순으로 보여 주기 위해 남긴다.
   created_at timestamptz not null default now()
 );
