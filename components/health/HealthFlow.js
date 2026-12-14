@@ -4,7 +4,9 @@
 // 계산과 검증은 모두 서버 API(/api/calc, /api/records)가 한다. 이 컴포넌트는 보내고 표시만 한다.
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui";
 import HealthForm, { EMPTY_FORM } from "./HealthForm";
 import ResultView from "./ResultView";
 import GuideView from "./GuideView";
@@ -145,9 +147,24 @@ export default function HealthFlow() {
     return (
       <GuideView
         guide={guide}
-        onBackToGoals={() => setStep("result")}
-        onRestart={() => setStep("form")}
-      />
+        banner={
+          <p className="rounded-xl bg-rose-100/70 px-3 py-2 text-sm font-medium text-rose-800" role="status">
+            ✓ 기록이 저장되었어요.{" "}
+            <Link href="/records" className="underline underline-offset-2">
+              내 기록에서 보기
+            </Link>
+          </p>
+        }
+      >
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button variant="secondary" onClick={() => setStep("result")} className="flex-1">
+            다른 목표 보기
+          </Button>
+          <Button variant="secondary" onClick={() => setStep("form")} className="flex-1">
+            정보 다시 입력
+          </Button>
+        </div>
+      </GuideView>
     );
   }
 

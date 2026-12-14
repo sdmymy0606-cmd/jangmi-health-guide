@@ -2,7 +2,7 @@
 
 // 가이드 상세. /api/records 가 저장하고 돌려준 guides.content 를 그대로 보여 준다.
 
-import { Button, Card, Notice } from "@/components/ui";
+import { Card, Notice } from "@/components/ui";
 import Disclaimer from "./Disclaimer";
 
 const nf = new Intl.NumberFormat("ko-KR");
@@ -27,12 +27,15 @@ function Section({ icon, title, items }) {
   );
 }
 
-export default function GuideView({ guide, onBackToGoals, onRestart }) {
+/**
+ * 가이드 상세. 새 기록 흐름과 내 기록 화면에서 함께 쓴다.
+ * @param banner   맨 위에 보여 줄 알림 (선택)
+ * @param children 가이드 아래, 안내 문구 위에 놓을 버튼 등 (선택)
+ */
+export default function GuideView({ guide, banner, children }) {
   return (
     <div className="space-y-4">
-      <p className="rounded-xl bg-rose-100/70 px-3 py-2 text-sm font-medium text-rose-800" role="status">
-        ✓ 기록이 저장되었어요.
-      </p>
+      {banner}
 
       <Card className="bg-gradient-to-br from-rose-600 to-rose-500 text-white border-rose-600">
         <p className="text-sm text-rose-100">나의 목표</p>
@@ -58,14 +61,7 @@ export default function GuideView({ guide, onBackToGoals, onRestart }) {
         />
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button variant="secondary" onClick={onBackToGoals} className="flex-1">
-          다른 목표 보기
-        </Button>
-        <Button variant="secondary" onClick={onRestart} className="flex-1">
-          정보 다시 입력
-        </Button>
-      </div>
+      {children}
 
       {/* 필수 안내 문구: 가이드 맨 아래 */}
       <Disclaimer text={guide.disclaimer} />
